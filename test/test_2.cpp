@@ -177,6 +177,57 @@ void scenario_fifo(){
     t.expect_book_empty();
     t.result();
 }
+
+void scenario_price_priority() {
+    TestContext t("S6:price_priority");
+    t.add(1, Side::Sell, 100, 50, 1000);   // worse price, earlier time
+    t.add(2, Side::Sell,  99, 50, 2000);   // better price, later time
+    (void)t.drain();
+    t.add(3, Side::Buy, 100, 100, 3000);
+    auto trades = t.drain();
+    if (trades.size() != 2) {
+        std::printf("[S6] FAIL: expected 2 trades, got %zu\n", trades.size());
+        ++t.failures;
+    } else {
+        if (trades[0].price != 99 || trades[0].maker_id != 2) {
+            std::printf("[S6] FAIL: first trade must be @ 99 vs maker 2\n");
+            ++t.failures;
+        }
+        if (trades[1].price != 100 || trades[1].maker_id != 1) {
+            std::printf("[S6] FAIL: second trade must be @ 100 vs maker 1\n");
+            ++t.failures;
+        }
+    }
+    t.result();
+}
+
+void scenario_sweep_residual(){
+   TestContext t("S7:sweep_residual");
+   t.add(1 , Side::Sell , 99 , 30 , 1000);
+   t.add(2 , Side::Sell , 100 , 30 , 2000);
+   t.add(3 , Side::Sell , 101 , 30 , 3000);
+   (void)t.drain();
+   t.add(4 , Side::Buy , 101 , 100 , 4000);
+   auto trades = t.drain();
+   if(trades.size() != 3){
+    std::printf("[S7] FAIL : expected 3 trades , got %zu\n" , trades.size());
+    ++t.failures;
+   }
+   else{
+    if(trades[0].price != 99 || trades[0].quantity != 30){
+        ++t.failures;std::printf("[S7] FAIL : trade[0] wrong\n");
+    }
+    if(trades[1].price != 100 || trades[1].quantity != 30){
+        ++t.failures; std::printf("[S7] FAIL : trade[1] wrong\n");
+    }
+    if(trades[2].price != 100 || trades[2].quantity != 30){
+        ++t.failures; std::printf("[S7] FAIL : trade[2] wrong\n");
+    }
+    t.expect_resting(1);
+    t.expect_not_crossed();
+    t.result();
+   }
+}
 }
 
 int main(){
@@ -185,5 +236,7 @@ int main(){
     scenario_fifo();
     scenario_partial_maker();
     scenario_no_cross();
+    scenario_price_priority();
+    scenario_sweep_residual();
     return 0;
 }
