@@ -29,7 +29,7 @@ class OrderBook{
         while(taker->quantity > 0){
           PriceLevel* level = find_matchable_sell(taker->price);
           if(!level) break;
-          if(match_against_level(taker , level))break;   
+          if(!match_against_level(taker , level))break;   
         }
     }
 
@@ -115,7 +115,7 @@ class OrderBook{
        auto it = std::lower_bound(levels_.begin() , levels_.end() , price , 
                                  [](const LevelEntry& e , Price p){return e.price < p;});
        if(it != levels_.end() && it->price == price) {return &it->list;}
-       if(levels_.size() >= levels_.capacity()) return nullptr;
+       if(levels_.size() >= cfg_.max_price_levels) return nullptr;
        LevelEntry new_entry{price , PriceLevel{}};
        auto pos = levels_.insert(it , new_entry);
 
