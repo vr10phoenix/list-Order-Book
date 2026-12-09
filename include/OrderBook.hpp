@@ -25,20 +25,22 @@ class OrderBook{
     std::uint64_t match_seq_{0};
 
 
-    void match_buy(Order* taker){
+    bool match_buy(Order* taker){
         while(taker->quantity > 0){
           PriceLevel* level = find_matchable_sell(taker->price);
           if(!level) break;
           if(!match_against_level(taker , level))break;   
         }
+        return true;
     }
 
-    void match_sell(Order* taker){
+    bool match_sell(Order* taker){
         while(taker->quantity > 0){
             PriceLevel* level = find_matchable_buy(taker->price);
             if(!level) break;
             if(!match_against_level(taker , level)) break;
         }
+        return true;
     }
     
     // level with price <= limit --> sold first
@@ -117,7 +119,7 @@ class OrderBook{
        if(it != levels_.end() && it->price == price) {return &it->list;}
        if(levels_.size() >= cfg_.max_price_levels) return nullptr;
        LevelEntry new_entry{price , PriceLevel{}};
-       auto pos = levels_.insert(it , new_entry);
+       auto pos = levels_.emplace(it , LevelEntry{price , PriceLevel{}});
 
        return &pos->list;
     }
@@ -131,9 +133,13 @@ class OrderBook{
     }
 
     public:
-       OrderBook(const EngineConfig& cfg , SPSCQueue<Trade>& outbound) : cfg_(cfg) , pool_(cfg.max_orders) , levels_(), outbound_(outbound){
+       OrderBook(const EngineConfig& cfg , SPSCQueue<Trade>& outbound) : pool_(cfg.max_orders) , levels_(), cfg_(cfg) , outbound_(outbound){
+        assert(cfg.tick_size > 0 && "tick_size must be positive");
         levels_.reserve(cfg.max_price_levels);
        }
+
+       OrderBook(const OrderBook&) = delete;
+       OrderBook& operator=(const OrderBook&) = delete;
 
        AddOrderResult add_order(OrderId id , Side side , Price price , Quantity qty , std::uint64_t ts){
         // intital checks
