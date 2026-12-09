@@ -4,6 +4,11 @@
 #include<vector>
 #include<csignal>
 #include<atomic> 
+
+#if defined(_MSC_VER)
+#include<immintrin.h>
+#endif
+
 #include "OrderBook.hpp"
 #include "spsc_queue.hpp"
 #include "config.hpp"
@@ -12,11 +17,22 @@
 #include "logger.hpp"
 
 // Global flag for shutdown 
+namespace{
 std::atomic<bool> g_running{true};
 
 void signal_handler(int){
     std::cout<<"\n SHUTDOWN SIGNAL RECEIVED. DRAINING QUEUES...\n";
     g_running.store(false , std::memory_order_release);
+}
+inline void pause_cpu() noexcept{
+#if defined(_MSC_VER)
+     _mm_pause();
+#elif defined(__x86_64__) || defined(__i386__)
+    __builtin_ia32_pause();
+#elif defined(__aarch64__)
+    asm volatile("yeild");
+#endif
+}
 }
 
 int main(){
@@ -62,11 +78,7 @@ int main(){
             auto maybe_req = queue.pop();
             if(!maybe_req){
                 if(++empty_spins < 1000){
-#if defined(_MSC_VER)
-            _mm_pause();
-#else 
-            __builtin_ia_pause();
-#endif
+                   pause_cpu();
                 }else{
                   std::this_thread::sleep_for(std::chrono::microseconds(100));
                 }
@@ -124,11 +136,7 @@ int main(){
         while(!queue.push(req)){
             if(!g_running.load(std::memory_order_acquire)) break;
             if(++full_spins < 1000){
-#if defined(_MSC_VER)
-              _mm_pause();
-#else        
-            __builtin_ia32_pause();
-#endif
+             pause_cpu();
             }else{
                 std::this_thread::sleep_for(std::chrono::microseconds(50));
             }
