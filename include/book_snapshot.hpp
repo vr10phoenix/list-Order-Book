@@ -1,4 +1,4 @@
-#pragma
+#pragma once
 #include<cstdint>
 #include<vector>
 #include"hash.hpp"
@@ -22,7 +22,7 @@ namespace snapshot{
 
     inline void serialize(const OrderBook& book , std::vector<std::uint8_t>&out){
         out.clear();
-        out.reserve(1<<20);
+        out.reserve(book.used_orders() * 32 + 64);
         book.for_each_level([&](Price price , const PriceLevel& level){
           write_i64(out , price);
           write_u64(out , static_cast<std::uint64_t>(level.size()));
