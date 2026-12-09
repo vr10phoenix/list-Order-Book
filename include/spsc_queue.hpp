@@ -16,6 +16,9 @@ public:
         assert((capacity & (capacity - 1)) == 0 && "Capacity must be power of 2");
     }
 
+    SPSCQueue(const SPSCQueue&) = delete;
+    SPSCQueue& operator=(const SPSCQueue&) = delete;
+
     // Producer side: push one item.
     // Returns false if the queue is full (spins/yield in practice).
     bool push(const T& item) noexcept {
@@ -38,8 +41,8 @@ public:
     // Consumer side: pop one item.
     std::optional<T> pop() noexcept {
         // Acquire the current tail to see what's available.
-        size_t tail = tail_.load(std::memory_order_acquire);
-        size_t head = head_.load(std::memory_order_relaxed);
+        std::size_t tail = tail_.load(std::memory_order_acquire);
+        std::size_t head = head_.load(std::memory_order_relaxed);
 
         if (head == tail) {
             return std::nullopt;   // empty
@@ -60,11 +63,11 @@ public:
     }
 
 private:
-    size_t capacity_;
-    size_t mask_;
+    std::size_t capacity_;
+    std::size_t mask_;
     std::vector<T> buffer_;
 
     // Separate cache lines to avoid false sharing.
-    alignas(64) std::atomic<size_t> head_{0};
-    alignas(64) std::atomic<size_t> tail_{0};
+    alignas(64) std::atomic<std::size_t> head_{0};
+    alignas(64) std::atomic<std::size_t> tail_{0};
 };
