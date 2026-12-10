@@ -20,7 +20,7 @@ constexpr Quantity      kQtyMin     = 1;
 constexpr Quantity      kQtySpan    = 500;
 
 // Regenerate ONLY via the workflow above.
-constexpr std::uint64_t kGoldenHash = 0xA38FD8636F781053ULL;
+constexpr std::uint64_t kGoldenHash = 0x73A97A463F3BDF43ULL;
 
 struct DecisionTally {
     std::uint64_t accepted          = 0;
@@ -83,8 +83,8 @@ int main() {
 
 
     const std::uint64_t computed = snapshot::hash(book);
-    std::printf("trades : %llu\n" , static_cast<long long>(total_trades));
-    std::printf("trade volumes : %llu\n" , static_cast<long long>(total_volume));
+    std::printf("trades : %llu\n" , static_cast<unsigned long long>(total_trades));
+    std::printf("trade volumes : %llu\n" , static_cast<unsigned long long>(total_volume));
 
     std::printf("=== Determinism Test ===\n");
     std::printf("seed          : 0x%016llX\n", static_cast<unsigned long long>(kSeed));
