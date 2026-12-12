@@ -20,7 +20,7 @@ class SystemClock final : public IClockSource {
 // test clock : 
 class TestClock final : public IClockSource{
     private:
-     std::uint64_t now_ns_;
+     std::uint64_t now_ns_{0};
     public:
     [[nodiscard]] std::uint64_t now_ns() const noexcept override{
         return now_ns_;
