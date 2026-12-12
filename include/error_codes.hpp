@@ -10,7 +10,8 @@ enum class EngineErrorCode : std::uint8_t{
     PriceLevelLimitReached , // unique price limit reached
     InvalidQuantity,
     InvalidPrice,
-    OrderNotFound          // for cancellations
+    OrderNotFound ,         // for cancellations
+    OutboundQueueFull
 };
 
 // inline std::string_view to_string(EngineErrorCode code){
@@ -41,6 +42,8 @@ inline std::string_view to_string(EngineErrorCode code){
             return "InvalidPrice";
         case EngineErrorCode::OrderNotFound:
             return "OrderNotFound";
+        case EngineErrorCode::OutboundQueueFull:
+            return "OutboundQueueFull";
         default:
             return "UnknownError";
     }
