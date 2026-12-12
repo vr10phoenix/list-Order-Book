@@ -160,8 +160,11 @@ class OrderBook{
          ord->prev = nullptr;
          ord->next = nullptr;
 
-         if(side == Side::Buy) match_buy(ord);
-         else match_sell(ord);
+         const bool matched_ok = (side == Side::Buy) ? match_buy(ord) : match_sell(ord);
+         if(!matched_ok){
+            pool_.deallocate(ord);
+            return {false , EngineErrorCode::OutboundQueueFull , 0};
+         }
 
          if(ord->quantity == 0){
             pool_.deallocate(ord);
