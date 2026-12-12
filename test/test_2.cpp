@@ -1,6 +1,7 @@
 #include<cstdio>
 #include<cstdint>
 #include<vector>
+#include<string>
 #include "order.hpp"
 #include "config.hpp"
 #include "OrderBook.hpp"
@@ -220,13 +221,13 @@ void scenario_sweep_residual(){
     if(trades[1].price != 100 || trades[1].quantity != 30){
         ++t.failures; std::printf("[S7] FAIL : trade[1] wrong\n");
     }
-    if(trades[2].price != 100 || trades[2].quantity != 30){
+    if(trades[2].price != 101 || trades[2].quantity != 30){
         ++t.failures; std::printf("[S7] FAIL : trade[2] wrong\n");
     }
-    t.expect_resting(1);
-    t.expect_not_crossed();
-    t.result();
    }
+   t.expect_resting(1);
+   t.expect_not_crossed();
+   t.result();
 }
 }
 
